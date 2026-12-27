@@ -1,0 +1,14 @@
+# Derleme çıktıları
+bin/
+obj/
+publish/
+.vs/
+*.user
+
+# Kurulum dosyası 100 MB sınırını aşar; GitHub Releases'a yüklenir
+kurulum/*.exe
+kurulum/guncelleme.json
+
+# Test kayıtları: bilgisayarın seri numaraları gibi kişisel bilgiler içerir
+Sessions/
+System.Windows.Automation.TreeScope/

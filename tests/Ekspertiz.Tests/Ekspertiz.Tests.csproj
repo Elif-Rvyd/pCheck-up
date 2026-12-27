@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Ekspertiz.Tests</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <GenerateProgramFile>false</GenerateProgramFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.assert" Version="2.9.3" />
+    <PackageReference Include="xunit.extensibility.core" Version="2.9.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Ekspertiz.Domain\Ekspertiz.Domain.csproj" />
+    <ProjectReference Include="..\..\src\Ekspertiz.Application\Ekspertiz.Application.csproj" />
+    <ProjectReference Include="..\..\src\Ekspertiz.Diagnostics\Ekspertiz.Diagnostics.csproj" />
+    <ProjectReference Include="..\..\src\Ekspertiz.Infrastructure\Ekspertiz.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\Ekspertiz.Reporting\Ekspertiz.Reporting.csproj" />
+    <ProjectReference Include="..\..\src\Ekspertiz.AI\Ekspertiz.AI.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,663 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window
+    x:Class="Ekspertiz.Desktop.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:Ekspertiz.Desktop.ViewModels"
+    xmlns:domain="using:Ekspertiz.Domain.Models"
+    xmlns:conv="using:Ekspertiz.Desktop.Converters"
+    xmlns:lvc="using:LiveChartsCore.SkiaSharpView.WinUI"
+    Title="pCheck-up">
+
+    <Grid x:Name="Root" Background="#FBF9ED" RequestedTheme="Light">
+        <Grid.Resources>
+            <Style x:Key="MenuItemStyle" TargetType="Button">
+                <Setter Property="HorizontalAlignment" Value="Stretch"/>
+                <Setter Property="HorizontalContentAlignment" Value="Left"/>
+                <Setter Property="Background" Value="Transparent"/>
+                <Setter Property="BorderThickness" Value="0"/>
+                <Setter Property="Foreground" Value="#5A3E2B"/>
+                <Setter Property="Height" Value="29"/>
+                <Setter Property="MinHeight" Value="0"/>
+                <Setter Property="Padding" Value="12,0"/>
+                <Setter Property="CornerRadius" Value="15"/>
+            </Style>
+        </Grid.Resources>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="222"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Border Background="#FFFEF9" BorderBrush="#E4E1D8" BorderThickness="0,0,1,0" Padding="10,10,10,8">
+                <Border.Resources>
+                    <!-- Yan menüde üzerine gelinen satır açık yeşil olur. -->
+                    <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#E7EDDD"/>
+                    <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#D6E1C8"/>
+                </Border.Resources>
+                <Grid x:Name="Sidebar" RowSpacing="3">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <StackPanel Orientation="Horizontal" Spacing="10" Margin="6,2,0,10">
+                        <ContentControl x:Name="Brand" Width="34" Height="34" IsTabStop="False"/>
+                        <TextBlock Text="Bilgisayarım" FontSize="19" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <Button Grid.Row="1" Click="ToggleComputer" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                            Background="#F4F1E8" BorderThickness="0" Height="34" CornerRadius="17" Padding="14,0">
+                        <Grid>
+                            <TextBlock Text="Bilgisayar" FontWeight="SemiBold"/>
+                            <FontIcon x:Name="ComputerChevron" FontSize="11" Glyph="&#xE70D;" HorizontalAlignment="Right"/>
+                        </Grid>
+                    </Button>
+                    <StackPanel Grid.Row="2" x:Name="ComputerMenu">
+                        <Button Style="{StaticResource MenuItemStyle}" IsEnabled="{x:Bind ViewModel.CanUseToolbar, Mode=OneWay}" Click="OnMenuClick" AutomationProperties.Name="Genel bakış">
+                            <StackPanel Orientation="Horizontal" Spacing="11">
+                                <FontIcon Glyph="&#xE80F;" FontSize="14"/>
+                                <TextBlock Text="Genel bakış" FontSize="13"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource MenuItemStyle}" IsEnabled="{x:Bind ViewModel.CanUseToolbar, Mode=OneWay}" Click="OnMenuClick" AutomationProperties.Name="Hızlı test">
+                            <StackPanel Orientation="Horizontal" Spacing="11">
+                                <FontIcon Glyph="&#xE945;" FontSize="14"/>
+                                <TextBlock Text="Hızlı test" FontSize="13"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource MenuItemStyle}" IsEnabled="{x:Bind ViewModel.CanUseToolbar, Mode=OneWay}" Click="OnMenuClick" AutomationProperties.Name="Benchmark">
+                            <StackPanel Orientation="Horizontal" Spacing="11">
+                                <FontIcon Glyph="&#xE9D9;" FontSize="14"/>
+                                <TextBlock Text="Benchmark" FontSize="13"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource MenuItemStyle}" IsEnabled="{x:Bind ViewModel.CanUseToolbar, Mode=OneWay}" Click="OnMenuClick" AutomationProperties.Name="Sonuçlar">
+                            <StackPanel Orientation="Horizontal" Spacing="11">
+                                <FontIcon Glyph="&#xE9D2;" FontSize="14"/>
+                                <TextBlock Text="Sonuçlar" FontSize="13"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource MenuItemStyle}" IsEnabled="{x:Bind ViewModel.CanUseToolbar, Mode=OneWay}" Click="OnMenuClick" AutomationProperties.Name="Yeniden tara">
+                            <StackPanel Orientation="Horizontal" Spacing="11">
+                                <FontIcon Glyph="&#xE72C;" FontSize="14"/>
+                                <TextBlock Text="Yeniden tara" FontSize="13"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource MenuItemStyle}" IsEnabled="{x:Bind ViewModel.CanUseToolbar, Mode=OneWay}" Click="OnMenuClick" AutomationProperties.Name="Yeni oturum">
+                            <StackPanel Orientation="Horizontal" Spacing="11">
+                                <FontIcon Glyph="&#xE710;" FontSize="14"/>
+                                <TextBlock Text="Yeni oturum" FontSize="13"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource MenuItemStyle}" Click="OnMenuClick" AutomationProperties.Name="İzinler">
+                            <StackPanel Orientation="Horizontal" Spacing="11">
+                                <FontIcon Glyph="&#xE72E;" FontSize="14"/>
+                                <TextBlock Text="İzinler" FontSize="13"/>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                    <Button Grid.Row="3" Click="ToggleHardware" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                            Background="#F4F1E8" BorderThickness="0" Height="34" CornerRadius="17" Padding="14,0">
+                        <Grid>
+                            <TextBlock Text="Donanımlar" FontWeight="SemiBold"/>
+                            <FontIcon x:Name="HardwareChevron" FontSize="11" Glyph="&#xE70D;" HorizontalAlignment="Right"/>
+                        </Grid>
+                    </Button>
+                    <Grid Grid.Row="4" x:Name="HardwareMenu"/>
+                </Grid>
+            </Border>
+            <Grid Grid.Column="1" x:Name="PageArea"/>
+            <Grid Grid.Column="1" x:Name="HomeArea" Padding="20,14,12,8">
+                <ScrollViewer VerticalScrollBarVisibility="Hidden" Visibility="{x:Bind conv:UiHelpers.BoolToVisibility(ViewModel.IsOverviewVisible),Mode=OneWay}">
+                    <StackPanel Spacing="11">
+                        <Grid ColumnSpacing="15">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Spacing="5" VerticalAlignment="Center">
+                                <TextBlock Text="GENEL BAKIŞ" FontWeight="SemiBold" FontSize="11" CharacterSpacing="150"/>
+                                <TextBlock Text="{x:Bind ViewModel.ComputerHeaderTitle,Mode=OneWay}" FontSize="24" FontWeight="SemiBold"/>
+                                <TextBlock Text="{x:Bind ViewModel.FlightSummary,Mode=OneWay}" FontSize="13"/>
+                            </StackPanel>
+                            <Border Grid.Column="1" CornerRadius="12" Background="#E8A93C" Padding="21,10">
+                                <StackPanel HorizontalAlignment="Center">
+                                    <TextBlock Text="{x:Bind ViewModel.TestedLabel,Mode=OneWay}" FontSize="23" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                                    <TextBlock Text="Test edilen aygıt" FontSize="12"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                        <ContentControl x:Name="UpdateHost" Visibility="Collapsed" IsTabStop="False" HorizontalContentAlignment="Stretch" Margin="0,2,11,2"/>
+                        <ProgressBar IsIndeterminate="{x:Bind ViewModel.IsScanning,Mode=OneWay}" Foreground="#5E7D46"
+                            Visibility="{x:Bind conv:UiHelpers.BoolToVisibility(ViewModel.IsScanning),Mode=OneWay}"/>
+                        <TextBlock Text="{x:Bind ViewModel.StatusHeadline,Mode=OneWay}" FontSize="13"
+                            ToolTipService.ToolTip="{x:Bind ViewModel.StatusDescription,Mode=OneWay}"/>
+                        <Border Padding="24"
+                                CornerRadius="18"
+                                Visibility="{x:Bind conv:UiHelpers.BoolToVisibility(ViewModel.IsEmptyStateVisible), Mode=OneWay}"
+                                Shadow="{StaticResource CardShadow}" Translation="0,0,14"
+                                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                BorderThickness="1">
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="Henüz hiçbir donanım bilgisi alınamadı."
+                                           FontWeight="SemiBold"
+                                           FontSize="16" />
+                                <TextBlock Text="Windows donanım sorgusu boş döndü. Menüden yeniden tarayın."
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                           TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+
+                        <GridView ScrollViewer.VerticalScrollBarVisibility="Hidden" ItemsSource="{x:Bind ViewModel.Devices, Mode=OneWay}"
+                                  SelectionMode="None"
+                                  IsItemClickEnabled="True"
+                                  SizeChanged="OnCardsResized"
+                                  ItemClick="OnHardwareCardClicked">
+                            <GridView.ItemContainerStyle>
+                                <Style TargetType="GridViewItem">
+                                    <Setter Property="Margin" Value="0,0,9,9" />
+                                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                    <Setter Property="VerticalContentAlignment" Value="Stretch" />
+                                </Style>
+                            </GridView.ItemContainerStyle>
+                            <GridView.ItemTemplate>
+                                <DataTemplate x:DataType="vm:DeviceItemViewModel">
+                                    <Border Height="103"
+                                            Padding="12,9"
+                                            CornerRadius="18"
+                                            Opacity="{x:Bind conv:UiHelpers.BoolToCardOpacity(IsConnected), Mode=OneWay}"
+                                            Shadow="{StaticResource CardShadow}" Translation="0,0,14"
+                                            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                            BorderThickness="1">
+                                        <Grid RowSpacing="4">
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="*" />
+                                                <RowDefinition Height="Auto" />
+                                            </Grid.RowDefinitions>
+
+                                            <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="8">
+                                                <FontIcon Glyph="{x:Bind Glyph}" Foreground="#5A3E2B" FontSize="16" />
+                                                <TextBlock Text="{x:Bind ShortName, Mode=OneWay}" CharacterSpacing="10"
+                                                           FontSize="12"
+                                                           FontWeight="SemiBold"
+                                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                            </StackPanel>
+
+                                            <StackPanel Grid.Row="1" Spacing="4">
+                                                <TextBlock Text="{x:Bind CardTitle, Mode=OneWay}" MaxLines="2" TextTrimming="CharacterEllipsis"
+                                                           FontWeight="SemiBold"
+                                                           FontSize="13"
+                                                           ToolTipService.ToolTip="{x:Bind Title,Mode=OneWay}"
+                                                           TextWrapping="Wrap" />
+                                            </StackPanel>
+
+                                            <Border Grid.Row="2"
+                                                    Padding="6,1"
+                                                    CornerRadius="6"
+                                                    HorizontalAlignment="Left"
+                                                    Background="{ThemeResource SubtleFillColorSecondaryBrush}">
+                                                <TextBlock Text="{x:Bind StatusBadgeText, Mode=OneWay}"
+                                                           FontSize="12"
+                                                           FontWeight="SemiBold" />
+                                            </Border>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </GridView.ItemTemplate>
+                        </GridView>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- 2) PARÇA DETAY VE FAZ B PARÇA RAPORU SAYFASI -->
+                <Grid Visibility="{x:Bind conv:UiHelpers.BoolToVisibility(ViewModel.IsDetailVisible), Mode=OneWay}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <ScrollViewer x:Name="DetailScroller" VerticalScrollBarVisibility="Hidden">
+                    <StackPanel Spacing="16" Padding="0,0,8,24">
+
+                        <!-- Üst Kimlik ve Eylem Düğmeleri (B02 & B03) -->
+                        <Border Padding="20"
+                                CornerRadius="18"
+                                Shadow="{StaticResource CardShadow}" Translation="0,0,14"
+                                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                BorderThickness="1">
+                            <Grid RowSpacing="12">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+
+                                <StackPanel Grid.Row="0" Spacing="4">
+                                    <TextBlock Text="{x:Bind ViewModel.SelectedDeviceCategoryName, Mode=OneWay}"
+                                               FontSize="12.5"
+                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    <TextBlock Text="{x:Bind ViewModel.SelectedDeviceTitle, Mode=OneWay}"
+                                               FontSize="20"
+                                               FontWeight="SemiBold"
+                                               TextWrapping="Wrap" />
+                                    <TextBlock Text="{x:Bind ViewModel.SelectedDeviceStatusBadge, Mode=OneWay}"
+                                               FontSize="13.5"
+                                               FontWeight="SemiBold" />
+                                    <ContentControl x:Name="FactsHost" IsTabStop="False" Margin="0,8,0,0" />
+                                </StackPanel>
+
+                                <StackPanel Grid.Row="1"
+                                            Orientation="Horizontal"
+                                            Spacing="10">
+                                    <Button Content="Ekranı göster"
+                                            Visibility="{x:Bind conv:UiHelpers.BoolToVisibility(ViewModel.CanRunDisplayFiveColorTest), Mode=OneWay}"
+                                            Command="{x:Bind ViewModel.IdentifySelectedDisplayCommand}" />
+                                    <Button Content="Raporu aç" Click="OpenReport" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <!-- Belirsiz Eşleşme Kullanıcı Onayı -->
+                        <Border Padding="18"
+                                CornerRadius="18"
+                                Visibility="{x:Bind conv:UiHelpers.BoolToVisibility(ViewModel.SelectedDeviceHasAmbiguousMatch), Mode=OneWay}"
+                                Background="{ThemeResource SystemFillColorCautionBackgroundBrush}"
+                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                BorderThickness="1">
+                            <StackPanel Spacing="10">
+                                <TextBlock Text="Belirsiz Ekran Eşleşmesi — Onayınız Gerekiyor"
+                                           FontWeight="SemiBold"
+                                           FontSize="15" />
+                                <TextBlock Text="Monitörlerin sırası değişmiş ve bu ekran benzersiz seri numarası bildirmiyor. Önceki kayıttaki bulgular otomatik bağlanmadı."
+                                           TextWrapping="Wrap"
+                                           FontSize="13" />
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <Button Content="Ekranı göster"
+                                            Command="{x:Bind ViewModel.IdentifySelectedDisplayCommand}" />
+                                    <Button Content="Eşleşmeyi onayla"
+                                            Style="{ThemeResource AccentButtonStyle}"
+                                            Command="{x:Bind ViewModel.ConfirmAmbiguousMatchForSelectedCommand}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- B05: DONANIM PUANI, KAPSAM VE PUAN GEREKÇESİ KARTI -->
+                        <Border Padding="18"
+                                CornerRadius="18"
+                                Shadow="{StaticResource CardShadow}" Translation="0,0,14"
+                                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                BorderThickness="1">
+                            <StackPanel Spacing="12">
+                                <Grid ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <StackPanel Grid.Column="0" Spacing="2">
+                                        <TextBlock Text="DONANIM PUANI"
+                                                   FontSize="11.5"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                        <TextBlock Text="{x:Bind ViewModel.SelectedScoreDisplayText, Mode=OneWay}"
+                                                   FontSize="24"
+                                                   FontWeight="Bold" />
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="1" Spacing="2">
+                                        <TextBlock Text="TEST KAPSAMI"
+                                                   FontSize="11.5"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                        <TextBlock Text="{x:Bind ViewModel.SelectedCoverageDisplayText, Mode=OneWay}"
+                                                   FontSize="24"
+                                                   FontWeight="Bold" />
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="4">
+                                        <TextBlock Text="{x:Bind ViewModel.SelectedUncertaintyText, Mode=OneWay}"
+                                                   Visibility="{x:Bind conv:UiHelpers.BoolToVisibility(ViewModel.IsScoreBreakdownExpanded), Mode=OneWay}"
+                                                   FontSize="12.5"
+                                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                   TextWrapping="Wrap" />
+                                    </StackPanel>
+
+                                    <Button Grid.Column="3"
+                                            Content="Puan detayı"
+                                            VerticalAlignment="Center"
+                                            Command="{x:Bind ViewModel.ToggleScoreBreakdownCommand}" />
+                                </Grid>
+
+                                <!-- B01 & Kabul Kriteri 2: Daha yeni bir iptal/kesinti varsa önceki geçerli sonucun korunduğunu gösteren bant -->
+                                <Border Padding="12,8"
+                                        CornerRadius="6"
+                                        Visibility="{x:Bind conv:UiHelpers.BoolToVisibility(ViewModel.HasRecentInterruptionBanner), Mode=OneWay}"
+                                        Background="{ThemeResource SubtleFillColorSecondaryBrush}">
+                                    <TextBlock Text="{x:Bind ViewModel.RecentInterruptionBannerText, Mode=OneWay}"
+                                               FontSize="12.5"
+                                               FontWeight="SemiBold"
+                                               TextWrapping="Wrap" />
+                                </Border>
+
+                                <!-- Gerekçe Detay Listesi -->
+                                <ItemsControl Visibility="{x:Bind conv:UiHelpers.BoolToVisibility(ViewModel.IsScoreBreakdownExpanded), Mode=OneWay}"
+                                              ItemsSource="{x:Bind ViewModel.SelectedDeviceScoreBreakdowns, Mode=OneWay}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:ControlBreakdownItemViewModel">
+                                            <Border Margin="0,4,0,0"
+                                                    Padding="12,8"
+                                                    CornerRadius="6"
+                                                    Background="{ThemeResource LayerFillColorDefaultBrush}">
+                                                <StackPanel Spacing="2">
+                                                    <StackPanel Orientation="Horizontal" Spacing="10">
+                                                        <TextBlock Text="{x:Bind TestCode}" FontWeight="Bold" />
+                                                        <TextBlock Text="{x:Bind Title}" FontWeight="SemiBold" />
+                                                        <TextBlock Text="•" />
+                                                        <TextBlock Text="{x:Bind StatusText}" FontWeight="SemiBold" />
+                                                        <TextBlock Text="•" />
+                                                        <TextBlock Text="{x:Bind WeightText}" />
+                                                    </StackPanel>
+                                                    <TextBlock Text="{x:Bind ExplanationText}"
+                                                               FontSize="12"
+                                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                               TextWrapping="Wrap" />
+                                                </StackPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Tek rapor: okunan metin PDF olarak kaydedilir -->
+                        <ContentControl x:Name="ReportHost" IsTabStop="False" HorizontalContentAlignment="Stretch" Visibility="Collapsed"/>
+
+                        <!-- Ölçülen sonucu normal değerle karşılaştırır -->
+                        <ContentControl x:Name="ExpectedHost" IsTabStop="False" HorizontalContentAlignment="Stretch"/>
+
+                        <!-- B04: SAAT VE BİRİM İÇEREN LIVECHARTS2 GRAFİĞİ + SON BULGULAR -->
+                        <Border Padding="18"
+                                CornerRadius="18"
+                                Shadow="{StaticResource CardShadow}" Translation="0,0,14"
+                                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                BorderThickness="1">
+                            <StackPanel Spacing="12">
+                                <TextBlock Text="Son ölçüm"
+                                           FontSize="16"
+                                           FontWeight="SemiBold" />
+                                <TextBlock Text="{x:Bind ViewModel.SelectedDeviceFindingsSummary, Mode=OneWay}"
+                                           FontSize="13"
+                                           FontWeight="SemiBold"
+                                           TextWrapping="Wrap" />
+
+                                <TextBlock Visibility="{x:Bind conv:UiHelpers.BoolToVisibility(ViewModel.HasChartData),Mode=OneWay}" Text="{x:Bind ViewModel.ChartCaptionText, Mode=OneWay}"
+                                           FontSize="12.5"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                           TextWrapping="Wrap" />
+
+                                <Border Height="176"
+                                        Padding="8"
+                                        CornerRadius="8"
+                                        Visibility="{x:Bind conv:UiHelpers.BoolToVisibility(ViewModel.HasChartData), Mode=OneWay}"
+                                        Background="{ThemeResource LayerFillColorDefaultBrush}">
+                                    <lvc:CartesianChart Series="{x:Bind ViewModel.MeasurementSeries, Mode=OneWay}"
+                                                        XAxes="{x:Bind ViewModel.MeasurementXAxes, Mode=OneWay}"
+                                                        YAxes="{x:Bind ViewModel.MeasurementYAxes, Mode=OneWay}" />
+                                </Border>
+
+                                <ItemsControl ItemsSource="{x:Bind ViewModel.SelectedDeviceLatestFindings, Mode=OneWay}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:FindingItemViewModel">
+                                            <Border Margin="0,4,0,0"
+                                                    Padding="12"
+                                                    CornerRadius="8"
+                                                    Background="{ThemeResource LayerFillColorDefaultBrush}">
+                                                <StackPanel Spacing="3">
+                                                    <StackPanel Orientation="Horizontal" Spacing="10">
+                                                        <TextBlock Text="{x:Bind FindingId}" FontWeight="SemiBold" />
+                                                        <TextBlock Text="•" />
+                                                        <TextBlock Text="{x:Bind SourceLabel}"
+                                                                   FontSize="12"
+                                                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                                    </StackPanel>
+                                                    <TextBlock Text="{x:Bind ColorsText}" FontWeight="SemiBold" FontSize="13" />
+                                                    <TextBlock Text="{x:Bind CoordinateText}"
+                                                               FontSize="12.5"
+                                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                                </StackPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- B04: KULLANICI NOTLARI VE YEREL FOTOĞRAF EKLERİ (Kişisel Ekler Paylaşım Dışında Tutulur) -->
+                        <Expander Header="Not ve fotoğraf (isteğe bağlı)" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                            <StackPanel Spacing="10">
+                                <TextBlock Text="Hiçbir test fotoğraf istemez. Çizik veya kırık gibi gözle görülen bir hasarı kendiniz için saklamak isterseniz ekleyin. Fotoğraf bu bilgisayarda kalır, PDF raporuna girmez."
+                                           FontSize="12.5"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                           TextWrapping="Wrap" />
+
+                                <TextBox Header="Notunuz"
+                                         PlaceholderText="Örn: Sağ alt çerçevede hafif çizik var / Kırmızı desende tek nokta görüldü..."
+                                         Text="{x:Bind ViewModel.NewNoteInputText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+                                <Grid ColumnSpacing="10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <TextBox Grid.Column="0"
+                                             PlaceholderText="İsteğe bağlı yerel fotoğraf dosya yolu..."
+                                             Text="{x:Bind ViewModel.SelectedPhotoPathInput, Mode=TwoWay}"
+                                             IsReadOnly="True" />
+                                    <Button Grid.Column="1"
+                                            Content="Fotoğraf seç"
+                                            Command="{x:Bind ViewModel.PickLocalPhotoCommand}" />
+                                    <Button Grid.Column="2"
+                                            Content="Kaydet" CornerRadius="20"
+                                            Style="{ThemeResource AccentButtonStyle}"
+                                            Command="{x:Bind ViewModel.SaveUserNoteOrPhotoCommand}" />
+                                </Grid>
+
+                                <CheckBox Content="Bu notu kişisel ek say ve paylaşılan PDF raporundan gizle (Yerel fotoğraf varsa her zaman gizlenir)"
+                                          IsChecked="{x:Bind ViewModel.ExcludeNoteFromSharedReport, Mode=TwoWay}" />
+
+                                <ItemsControl ItemsSource="{x:Bind ViewModel.SelectedDeviceAttachments, Mode=OneWay}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:UserAttachmentItemViewModel">
+                                            <Border Margin="0,4,0,0"
+                                                    Padding="10"
+                                                    CornerRadius="6"
+                                                    Background="{ThemeResource LayerFillColorDefaultBrush}">
+                                                <StackPanel Spacing="3">
+                                                    <StackPanel Orientation="Horizontal" Spacing="10">
+                                                        <TextBlock Text="{x:Bind TimeText}" FontWeight="SemiBold" FontSize="12" />
+                                                        <TextBlock Text="{x:Bind PrivacyBadgeText}"
+                                                                   FontSize="12"
+                                                                   FontWeight="SemiBold"
+                                                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                                    </StackPanel>
+                                                    <TextBlock Text="{x:Bind NoteText}" TextWrapping="Wrap" FontSize="13" />
+                                                    <TextBlock Text="{x:Bind PhotoPathText}"
+                                                               Visibility="{x:Bind conv:UiHelpers.BoolToVisibility(HasPhoto)}"
+                                                               FontSize="12"
+                                                               Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+                                                </StackPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel> 
+                        </Expander>
+
+                        <!-- B03: TANIMLI KONTROLLER (Süre, Gerekli Aksesuar ve İzin Bilgileriyle) -->
+                        <Expander Header="Testler ve izinler" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                            <StackPanel Spacing="10">
+                                <ItemsControl ItemsSource="{x:Bind ViewModel.SelectedDeviceSupportedTests, Mode=OneWay}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="domain:SupportedTestDescriptor">
+                                            <Border Margin="0,6,0,0"
+                                                    Padding="14"
+                                                    CornerRadius="8"
+                                                    Background="{ThemeResource LayerFillColorDefaultBrush}"
+                                                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                                    BorderThickness="1">
+                                                <StackPanel Spacing="4">
+                                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                                        <TextBlock Text="{x:Bind TestCode}" FontWeight="Bold" />
+                                                        <TextBlock Text="—" />
+                                                        <TextBlock Text="{x:Bind Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                                    </StackPanel>
+                                                    <TextBlock Text="{x:Bind Description}"
+                                                               FontSize="12.5"
+                                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                               TextWrapping="Wrap" />
+                                                    <StackPanel Orientation="Horizontal" Spacing="16">
+                                                        <TextBlock Text="{x:Bind PermissionRequirementText}" FontSize="12" />
+                                                        <TextBlock Text="•" />
+                                                        <TextBlock Text="{x:Bind RequiredAccessoryText}" FontSize="12" />
+                                                    </StackPanel>
+                                                    <TextBlock Text="{x:Bind UnavailableReason}"
+                                                               Visibility="{x:Bind conv:UiHelpers.InverseBoolToVisibility(IsAvailableInCurrentPhase)}"
+                                                               FontSize="12"
+                                                               FontWeight="SemiBold"
+                                                               Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+                                                </StackPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel> 
+                        </Expander>
+
+                        <!-- B01: DENEME GEÇMİŞİ VE ÜRETİLEN PDF RAPORLARI -->
+                        <Expander Header="Test geçmişi" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                            <StackPanel Spacing="10">
+
+                                <ItemsControl ItemsSource="{x:Bind ViewModel.SelectedDeviceAttempts, Mode=OneWay}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:AttemptSummaryViewModel">
+                                            <Border Margin="0,4,0,6"
+                                                    Padding="12"
+                                                    CornerRadius="8"
+                                                    Background="{ThemeResource LayerFillColorDefaultBrush}">
+                                                <StackPanel Spacing="3">
+                                                    <TextBlock Text="{x:Bind RoleBadgeText}"
+                                                               FontSize="11.5"
+                                                               FontWeight="Bold" />
+                                                    <StackPanel Orientation="Horizontal" Spacing="10">
+                                                        <TextBlock Text="{x:Bind TimeText}" FontWeight="SemiBold" />
+                                                        <TextBlock Text="{x:Bind TestHeader}" FontWeight="SemiBold" />
+                                                    </StackPanel>
+                                                    <TextBlock Text="{x:Bind ExecutionStateText}" FontSize="12.5" />
+                                                    <TextBlock Text="{x:Bind OutcomeText}" FontSize="12.5" FontWeight="SemiBold" />
+                                                    <TextBlock Text="{x:Bind ConditionsText}"
+                                                               FontSize="12"
+                                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                               TextWrapping="Wrap" />
+                                                    <TextBlock Text="{x:Bind WarningOrMissingText}"
+                                                               Visibility="{x:Bind conv:UiHelpers.BoolToVisibility(HasWarningOrMissing)}"
+                                                               FontSize="12"
+                                                               FontWeight="SemiBold"
+                                                               TextWrapping="Wrap" />
+                                                </StackPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
+                                <TextBlock Text="Kayıtlı raporlar"
+                                           FontSize="13"
+                                           FontWeight="SemiBold"
+                                           Margin="0,8,0,0" />
+                                <ItemsControl ItemsSource="{x:Bind ViewModel.SelectedDeviceReports, Mode=OneWay}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:ExportedReportItemViewModel">
+                                            <Border Margin="0,4,0,0"
+                                                    Padding="10"
+                                                    CornerRadius="6"
+                                                    Background="{ThemeResource LayerFillColorDefaultBrush}">
+                                                <StackPanel Spacing="2">
+                                                    <TextBlock Text="{x:Bind ReportHeaderText}" FontWeight="SemiBold" FontSize="12.5" />
+                                                    <TextBlock Text="{x:Bind ScoreAndCoverageText}" FontSize="12" />
+                                                    <TextBlock Text="{x:Bind FilePathText}"
+                                                               FontSize="11.5"
+                                                               IsTextSelectionEnabled="True"
+                                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                                </StackPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel> 
+                        </Expander>
+
+                        <!-- OTOMATİK WINDOWS KİMLİK VE ÖZELLİKLER -->
+                        <Expander Header="Teknik özellikler" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                            <StackPanel Spacing="10">
+                                <ItemsControl ItemsSource="{x:Bind ViewModel.SelectedDeviceProperties, Mode=OneWay}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:PropertyRowViewModel">
+                                            <Grid Padding="6,6" ColumnSpacing="12">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="210" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="240" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="0"
+                                                           Text="{x:Bind Key}"
+                                                           FontWeight="SemiBold"
+                                                           FontSize="13" />
+                                                <TextBlock Grid.Column="1"
+                                                           Text="{x:Bind Value}"
+                                                           TextWrapping="Wrap"
+                                                           IsTextSelectionEnabled="True"
+                                                           FontSize="13" />
+                                                <TextBlock Grid.Column="2"
+                                                           Text="{x:Bind SourceKindText}"
+                                                           FontSize="11.5"
+                                                           Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                                                           TextWrapping="Wrap" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel> 
+                        </Expander>
+
+                        <!-- Testin neyi, nasıl ölçtüğü: en altta düz metin -->
+                        <ContentControl x:Name="GuideHost" IsTabStop="False" HorizontalContentAlignment="Stretch" Margin="4,8,4,0"/>
+
+                    </StackPanel>
+                </ScrollViewer>
+                <Grid Grid.Row="1" ColumnSpacing="12" Padding="0,10,72,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="TestMessage" VerticalAlignment="Center" FontSize="13" MaxLines="3" TextTrimming="CharacterEllipsis"/>
+                    <Button Grid.Column="1" x:Name="BatteryRun" Click="MeasureBatteryRun" Content="Pil süresini ölç" Padding="16,9" Visibility="Collapsed"/>
+                    <StackPanel Grid.Column="1" x:Name="BoardChecks" Orientation="Horizontal" Spacing="10" Visibility="Collapsed">
+                        <Button Click="CheckPorts" Content="Bağlantıları dene" Padding="16,9"/>
+                        <Button Click="CheckCase" Content="Kasayı kontrol et" Padding="16,9"/>
+                    </StackPanel>
+                    <Button Grid.Column="1" x:Name="GraphicsLoad" Click="RunGraphicsLoad" Content="Ağır grafik testi" Padding="16,9" Visibility="Collapsed"/>
+                    <Button Grid.Column="2" x:Name="RunTest" Click="TestSelected" Content="Test et" Padding="35,9" CornerRadius="20" FontWeight="SemiBold" Style="{ThemeResource AccentButtonStyle}"/>
+                </Grid>
+                </Grid>
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>
