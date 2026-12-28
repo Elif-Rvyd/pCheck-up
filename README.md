@@ -1,4 +1,14 @@
-# pCheck-up — Faz A + Faz B + Faz C + Faz D + Faz E Sürümü
+# pCheck-up
+
+Bilgisayarın parçalarını test eder ve sonucu sade bir dille anlatır. İkinci el bilgisayar alırken veya kendi bilgisayarınızı kontrol ederken kullanabilirsiniz.
+
+**[Programı indir (Windows 10 / 11, 64 bit)](https://github.com/Elif-Rvyd/pCheck-up/releases/latest/download/pCheck-up-Kurulum.exe)**
+
+Kurulum dosyası dijital olarak imzalı değildir, bu yüzden Windows "bilinmeyen yayıncı" uyarısı gösterebilir.
+
+---
+
+Aşağısı geliştiriciler içindir.
 
 İkinci el bilgisayar ekspertizi için geliştirilmiş, satıcının yanında **USB bellekten kurulum gerektirmeden ve yönetici izni zorlamadan (`asInvoker`)** çalışan, isteğe bağlı internet hızı ölçümü, yapay zeka sohbeti ve yeni sürüm kontrolü dışında çevrim dışı **C# / .NET 10 LTS / WinUI 3** masaüstü uygulaması.
 
