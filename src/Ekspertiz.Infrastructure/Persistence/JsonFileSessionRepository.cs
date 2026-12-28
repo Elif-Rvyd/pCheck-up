@@ -159,7 +159,7 @@ public sealed class JsonFileSessionRepository : ISessionRepository
     }
 
     /// <summary>
-    /// E04 — Seri numarası, bilgisayar/kullanıcı adı, özel not ve kişisel fotoğrafları ayıklanmış
+    /// E04 — Seri numarası, bilgisayar/kullanıcı adı, özel notları ayıklanmış
     /// paylaşım JSON veri dosyasını atomik olarak dışa aktarır.
     /// </summary>
     public async Task ExportRedactedShareableSessionJsonAsync(

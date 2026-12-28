@@ -14,7 +14,6 @@ namespace Ekspertiz.Reporting.Pdf;
 /// - İnternet kapalıyken %100 çevrim dışı çalışır.
 /// - Parça kimliği (kişisel seri no ve yerel bilgisayar adı ayıklanmış biçimde), test koşulları, puan/kapsam,
 ///   kontrol bazlı sonuçlar (başarılı, uyarılı, atlanan/eksik), bulgu koordinatları ve yapay zekâ yorum durumu (henüz yoksa açıkça belirtir) yer alır.
-/// - Kişisel yerel fotoğrafları ve paylaşım dışı özel notları PDF'e dahil etmez!
 /// - Önce geçici (.tmp) PDF dosyasına yazar, boyutunu doğrular ve hedef PDF dosyasına atomik olarak taşır.
 /// </summary>
 public sealed class QuestPdfComponentReportGenerator : IComponentReportGenerator
@@ -30,7 +29,7 @@ public sealed class QuestPdfComponentReportGenerator : IComponentReportGenerator
     private sealed record Report(string Title, string Subject, string Details, List<Section> Sections);
     private sealed record Section(string Title, IReadOnlyList<string> Lines, IReadOnlyList<ExpectedResultRow>? Results = null, bool Alert = false);
 
-    private const string PrivacyNote = "Seri numarası, kullanıcı ve ağ adı, kişisel not ve fotoğraflar bu rapora yazılmaz.";
+    private const string PrivacyNote = "Seri numarası, kullanıcı ve ağ adı bu rapora yazılmaz.";
 
     public string BuildTurkishReportPreviewText(
         InspectionSession session,
@@ -99,9 +98,6 @@ public sealed class QuestPdfComponentReportGenerator : IComponentReportGenerator
             sections.Add(new("Son ölçüm", lines));
         }
 
-        sections.Add(new("Notlar", session.UserAttachments
-            .Where(a => a.DeviceId == device.DeviceId && !a.ExcludeFromSharedReport && !string.IsNullOrWhiteSpace(a.UserNote))
-            .Select(a => $"{a.CreatedAtUtc.ToLocalTime():dd.MM.yyyy HH:mm}: {a.UserNote}").ToList()));
         sections.Add(new("Yorum", Lines(header.AiCommentaryStatus)));
         return new("Parça raporu", device.DisplayTitle,
             $"{HardwareDevice.GetCategoryTurkishName(device.Category)}, rapor no {header.ReportNumber}, sürüm {header.VersionNumber}, {When(header.GeneratedAtUtc)}", sections);

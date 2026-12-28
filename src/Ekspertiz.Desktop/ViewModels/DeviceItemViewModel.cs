@@ -190,14 +190,6 @@ public sealed record ControlBreakdownItemViewModel(
     string WeightText,
     string ExplanationText);
 
-public sealed record UserAttachmentItemViewModel(
-    string AttachmentId,
-    string TimeText,
-    string NoteText,
-    string PhotoPathText,
-    bool HasPhoto,
-    string PrivacyBadgeText);
-
 public sealed record ExportedReportItemViewModel(
     string ReportHeaderText,
     string ScoreAndCoverageText,

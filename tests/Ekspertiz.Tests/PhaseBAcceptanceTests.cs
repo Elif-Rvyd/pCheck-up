@@ -109,11 +109,11 @@ public sealed class PhaseBAcceptanceTests
     }
 
     [Fact]
-    public async Task OfflinePdfExport_ConsistentWithPreview_RedactsPersonalAttachments_AndPreservesMeasurementsOnExportFailure()
+    public async Task OfflinePdfExport_ConsistentWithPreview_RedactsSerialNumber_AndPreservesMeasurementsOnExportFailure()
     {
         // Faz B Kabul Kriteri 1 & 3:
         // - Başarılı, uyarılı ve atlanan kontroller parça sayfasında ve aynı sürümün çıktısında tutarlı görünüyor.
-        // - Kişisel ekler paylaşım dışında tutuluyor.
+        // - Seri numarası rapora yazılmıyor.
         // - İnternet kapalıyken rapor kaydediliyor; dışa aktarma hatasında ölçümler korunuyor ve işlem yeniden denenebiliyor.
         var tempDir = Path.Combine(Path.GetTempPath(), $"EkspertizPhaseB_Pdf_{Guid.NewGuid():N}");
         try
@@ -136,24 +136,8 @@ public sealed class PhaseBAcceptanceTests
                 GeneralObservationNote: null,
                 ExecutionState: AttemptExecutionState.Completed));
 
-            // Kişisel fotoğraf / özel not ekle -> PDF ve paylaşım önizlemesinde görünmemeli!
-            await coordinator.AddUserNoteOrPhotoAsync(
-                monitor.DeviceId,
-                userNote: "GIZLI_SATICI_TELEFON_NOTU_0555",
-                localPhotoFilePath: @"C:\OzelKlasor\kisisel_foto.jpg",
-                excludeFromSharedReport: true);
-
-            // Paylaşıma açık teknik not ekle -> Önizlemede görünmeli
-            await coordinator.AddUserNoteOrPhotoAsync(
-                monitor.DeviceId,
-                userNote: "Panel mat kaplamalı, çizik görülmedi.",
-                localPhotoFilePath: null,
-                excludeFromSharedReport: false);
-
             var (_, previewText) = coordinator.BuildComponentReportPreview(monitor);
-            Assert.DoesNotContain("GIZLI_SATICI_TELEFON_NOTU_0555", previewText);
             Assert.DoesNotContain("SN-PRIVATE-999", previewText);
-            Assert.Contains("Panel mat kaplamalı", previewText);
             Assert.Contains("100 / 100", previewText);
             Assert.Contains("Henüz yapay zekâ yorumu üretilmedi", previewText);
 

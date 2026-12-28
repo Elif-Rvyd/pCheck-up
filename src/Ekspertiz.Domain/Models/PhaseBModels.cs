@@ -16,21 +16,6 @@ public sealed record TimeSeriesSample(
     string? MissingSampleReason = null);
 
 /// <summary>
-/// B04 — Kullanıcı notu veya yerel fotoğraf eki.
-/// IsPersonalPrivate = true olan yerel fotoğraflar ve özel notlar PDF/paylaşım kopyasından otomatik ayıklanır!
-/// </summary>
-public sealed class LocalUserAttachment
-{
-    public required string AttachmentId { get; init; }
-    public required string DeviceId { get; init; }
-    public string? AttemptId { get; init; }
-    public required DateTimeOffset CreatedAtUtc { get; init; }
-    public string? UserNote { get; set; }
-    public string? LocalPhotoFilePath { get; set; }
-    public bool ExcludeFromSharedReport { get; set; } = true;
-}
-
-/// <summary>
 /// B05 — Tek bir kontrolün (örn: E1, E2, E3) parça puanı ve kapsam hesabındaki katkısı.
 /// </summary>
 public sealed record ControlEvaluationBreakdown(

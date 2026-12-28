@@ -33,7 +33,7 @@ public sealed record PrerequisiteCheckResult(
 /// - B01: Her denemeyi ayrı saklar; son geçerli sonucu ve daha yeni bir kesintiyi ayrı tutar.
 /// - B02: Çevrim dışı PDF parça raporu önizleme ve dışa aktarma (dışa aktarma hatasında ölçümleri korur ve yeniden denenebilir tutar).
 /// - B03: Tek kontrolü veya parçanın tüm uygun kontrollerini ön koşul denetimiyle sıraya alır, iptal/zaman aşımı/bağlantı kesilmesini ayrı kaydeder.
-/// - B04: Zaman serisi ölçümlerini, kullanıcı notlarını ve yerel fotoğraf eklerini (paylaşım dışı tutarak) saklar.
+/// - B04: Zaman serisi ölçümlerini saklar.
 /// - B05: Son geçerli deneme ve kural sürümüyle parça puanı + kapsamı hesaplar.
 /// </summary>
 public sealed class InspectionCoordinator
@@ -441,64 +441,6 @@ public sealed class InspectionCoordinator
         {
             _stateLock.Release();
         }
-    }
-
-    /// <summary>
-    /// B04 — Kullanıcı notu ve/veya yerel fotoğraf ekini kaydeder. Kişisel ekler varsayılan olarak PDF paylaşım kopyası dışında tutulur.
-    /// </summary>
-    public async Task<LocalUserAttachment> AddUserNoteOrPhotoAsync(
-        string deviceId,
-        string? userNote,
-        string? localPhotoFilePath,
-        bool excludeFromSharedReport = true,
-        CancellationToken cancellationToken = default)
-    {
-        if (CurrentSession is null)
-        {
-            throw new InvalidOperationException("Aktif oturum bulunamadı.");
-        }
-
-        await _stateLock.WaitAsync(cancellationToken).ConfigureAwait(false);
-        try
-        {
-            var latestValidAttemptId = CurrentSession.Attempts
-                .Where(a => a.DeviceId == deviceId && a.ExecutionState == AttemptExecutionState.Completed)
-                .OrderByDescending(a => a.StartedAtUtc)
-                .Select(a => a.AttemptId)
-                .FirstOrDefault();
-
-            var attachment = new LocalUserAttachment
-            {
-                AttachmentId = $"NOTE-{DateTimeOffset.UtcNow:HHmmss}-{Guid.NewGuid().ToString("N")[..4].ToUpperInvariant()}",
-                DeviceId = deviceId,
-                AttemptId = latestValidAttemptId,
-                CreatedAtUtc = DateTimeOffset.UtcNow,
-                UserNote = string.IsNullOrWhiteSpace(userNote) ? null : userNote.Trim(),
-                LocalPhotoFilePath = string.IsNullOrWhiteSpace(localPhotoFilePath) ? null : localPhotoFilePath.Trim(),
-                ExcludeFromSharedReport = excludeFromSharedReport
-            };
-
-            CurrentSession.UserAttachments.Add(attachment);
-            await _sessionRepository.SaveSessionAtomicallyAsync(CurrentSession, cancellationToken).ConfigureAwait(false);
-            return attachment;
-        }
-        finally
-        {
-            _stateLock.Release();
-        }
-    }
-
-    public IReadOnlyList<LocalUserAttachment> GetAttachmentsForDevice(string deviceId)
-    {
-        if (CurrentSession is null)
-        {
-            return Array.Empty<LocalUserAttachment>();
-        }
-
-        return CurrentSession.UserAttachments
-            .Where(a => a.DeviceId == deviceId)
-            .OrderByDescending(a => a.CreatedAtUtc)
-            .ToList();
     }
 
     /// <summary>
@@ -1445,7 +1387,7 @@ public sealed class InspectionCoordinator
         }, token);
 
     /// <summary>
-    /// E04 — Yeni bir sürümlü Genel Raporu hem çevrim dışı PDF hem de kişisel alanları (seri no, kullanıcı/ağ adı, özel not, yerel fotoğraf)
+    /// E04 — Yeni bir sürümlü Genel Raporu hem çevrim dışı PDF hem de kişisel alanları (seri no, kullanıcı/ağ adı, özel not)
     /// ayıklanmış paylaşım JSON veri dosyası olarak kaydeder.
     /// Ekran, PDF ve veri dosyasındaki aynı sürümün bulguları ve puanı birebir eşleşir!
     /// </summary>
@@ -1750,7 +1692,7 @@ public sealed class InspectionCoordinator
                 ScanState = session.ScanState, LatestQuickInspection = session.LatestQuickInspection,
                 Devices = new(session.Devices), AccessWarnings = new(session.AccessWarnings),
                 Attempts = new(session.Attempts), ComponentReports = new(session.ComponentReports),
-                GeneralReports = new(session.GeneralReports), UserAttachments = new(session.UserAttachments)
+                GeneralReports = new(session.GeneralReports)
             };
         }
         progress.Report(new SessionSnapshotProgress(session, ambiguous, headline, description));

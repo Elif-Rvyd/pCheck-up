@@ -438,69 +438,6 @@
                             </StackPanel>
                         </Border>
 
-                        <!-- B04: KULLANICI NOTLARI VE YEREL FOTOĞRAF EKLERİ (Kişisel Ekler Paylaşım Dışında Tutulur) -->
-                        <Expander Header="Not ve fotoğraf (isteğe bağlı)" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
-                            <StackPanel Spacing="10">
-                                <TextBlock Text="Hiçbir test fotoğraf istemez. Çizik veya kırık gibi gözle görülen bir hasarı kendiniz için saklamak isterseniz ekleyin. Fotoğraf bu bilgisayarda kalır, PDF raporuna girmez."
-                                           FontSize="12.5"
-                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                           TextWrapping="Wrap" />
-
-                                <TextBox Header="Notunuz"
-                                         PlaceholderText="Örn: Sağ alt çerçevede hafif çizik var / Kırmızı desende tek nokta görüldü..."
-                                         Text="{x:Bind ViewModel.NewNoteInputText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-
-                                <Grid ColumnSpacing="10">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-
-                                    <TextBox Grid.Column="0"
-                                             PlaceholderText="İsteğe bağlı yerel fotoğraf dosya yolu..."
-                                             Text="{x:Bind ViewModel.SelectedPhotoPathInput, Mode=TwoWay}"
-                                             IsReadOnly="True" />
-                                    <Button Grid.Column="1"
-                                            Content="Fotoğraf seç"
-                                            Command="{x:Bind ViewModel.PickLocalPhotoCommand}" />
-                                    <Button Grid.Column="2"
-                                            Content="Kaydet" CornerRadius="20"
-                                            Style="{ThemeResource AccentButtonStyle}"
-                                            Command="{x:Bind ViewModel.SaveUserNoteOrPhotoCommand}" />
-                                </Grid>
-
-                                <CheckBox Content="Bu notu kişisel ek say ve paylaşılan PDF raporundan gizle (Yerel fotoğraf varsa her zaman gizlenir)"
-                                          IsChecked="{x:Bind ViewModel.ExcludeNoteFromSharedReport, Mode=TwoWay}" />
-
-                                <ItemsControl ItemsSource="{x:Bind ViewModel.SelectedDeviceAttachments, Mode=OneWay}">
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate x:DataType="vm:UserAttachmentItemViewModel">
-                                            <Border Margin="0,4,0,0"
-                                                    Padding="10"
-                                                    CornerRadius="6"
-                                                    Background="{ThemeResource LayerFillColorDefaultBrush}">
-                                                <StackPanel Spacing="3">
-                                                    <StackPanel Orientation="Horizontal" Spacing="10">
-                                                        <TextBlock Text="{x:Bind TimeText}" FontWeight="SemiBold" FontSize="12" />
-                                                        <TextBlock Text="{x:Bind PrivacyBadgeText}"
-                                                                   FontSize="12"
-                                                                   FontWeight="SemiBold"
-                                                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                                    </StackPanel>
-                                                    <TextBlock Text="{x:Bind NoteText}" TextWrapping="Wrap" FontSize="13" />
-                                                    <TextBlock Text="{x:Bind PhotoPathText}"
-                                                               Visibility="{x:Bind conv:UiHelpers.BoolToVisibility(HasPhoto)}"
-                                                               FontSize="12"
-                                                               Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
-                                                </StackPanel>
-                                            </Border>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-                            </StackPanel> 
-                        </Expander>
-
                         <!-- B03: TANIMLI KONTROLLER (Süre, Gerekli Aksesuar ve İzin Bilgileriyle) -->
                         <Expander Header="Testler ve izinler" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
                             <StackPanel Spacing="10">

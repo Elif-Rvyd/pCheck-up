@@ -27,7 +27,6 @@ public sealed partial class MainViewModel : ObservableObject
     public ObservableCollection<ControlBreakdownItemViewModel> SelectedDeviceScoreBreakdowns { get; } = new();
     public ObservableCollection<AttemptSummaryViewModel> SelectedDeviceAttempts { get; } = new();
     public ObservableCollection<FindingItemViewModel> SelectedDeviceLatestFindings { get; } = new();
-    public ObservableCollection<UserAttachmentItemViewModel> SelectedDeviceAttachments { get; } = new();
     public ObservableCollection<ExportedReportItemViewModel> SelectedDeviceReports { get; } = new();
     public ObservableCollection<string> SystemWarnings { get; } = new();
 
@@ -124,20 +123,9 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty]
     private string _selectedDeviceFindingsSummary = string.Empty;
 
-    // B04: Kullanıcı notu ve yerel fotoğraf giriş alanları
-    [ObservableProperty]
-    private string _newNoteInputText = string.Empty;
-
-    [ObservableProperty]
-    private string _selectedPhotoPathInput = string.Empty;
-
-    [ObservableProperty]
-    private bool _excludeNoteFromSharedReport = true;
-
     public Action<HardwareDevice>? DeviceDetailsRefreshed { get; set; }
     public Func<HardwareDevice, Task>? LaunchDisplayColorTestRequested { get; set; }
     public Func<HardwareDevice, Task>? IdentifyMonitorBannerRequested { get; set; }
-    public Func<Task<string?>>? PickLocalPhotoFileRequested { get; set; }
 
     [ObservableProperty]
     private string _selectedDeviceCategoryName = string.Empty;
@@ -320,56 +308,6 @@ public sealed partial class MainViewModel : ObservableObject
                 "Eşleşme kullanıcı tarafından doğrulandı",
                 "Önceki gözlem bulguları seçtiğiniz ekrana bağlandı ve güvenli biçimde kaydedildi."));
         }
-    }
-
-    /// <summary>
-    /// B04 — Yerel fotoğraf seçme ve kullanıcı notu kaydetme (varsayılan olarak paylaşım dışı / kişisel ek).
-    /// </summary>
-    [RelayCommand]
-    private async Task PickLocalPhotoAsync()
-    {
-        if (PickLocalPhotoFileRequested is null)
-        {
-            return;
-        }
-
-        var path = await PickLocalPhotoFileRequested.Invoke();
-        if (!string.IsNullOrWhiteSpace(path))
-        {
-            SelectedPhotoPathInput = path;
-            // Yerel fotoğraflar gizlilik kuralı gereği varsayılan olarak paylaşım dışı işaretlenir
-            ExcludeNoteFromSharedReport = true;
-        }
-    }
-
-    [RelayCommand]
-    private async Task SaveUserNoteOrPhotoAsync()
-    {
-        if (SelectedDevice is null)
-        {
-            return;
-        }
-
-        if (string.IsNullOrWhiteSpace(NewNoteInputText) && string.IsNullOrWhiteSpace(SelectedPhotoPathInput))
-        {
-            return;
-        }
-
-        var hasPhoto = !string.IsNullOrWhiteSpace(SelectedPhotoPathInput);
-        // Kural B04: Kişisel fotoğraf ekleri her zaman paylaşım kopyası dışında tutulur
-        var excludeFlag = hasPhoto || ExcludeNoteFromSharedReport;
-
-        await _coordinator.AddUserNoteOrPhotoAsync(
-            SelectedDevice.DeviceId,
-            NewNoteInputText,
-            SelectedPhotoPathInput,
-            excludeFromSharedReport: excludeFlag);
-
-        NewNoteInputText = string.Empty;
-        SelectedPhotoPathInput = string.Empty;
-        ExcludeNoteFromSharedReport = true;
-
-        PopulateSelectedDeviceDetails(SelectedDevice);
     }
 
     public async Task CompleteColorTestFromWindowAsync(CompleteDisplayColorTestRequest request)
@@ -667,23 +605,7 @@ public sealed partial class MainViewModel : ObservableObject
             ChartCaptionText = "Henüz tamamlanmış ölçüm bulunmadığı için grafik çizilmedi.";
         }
 
-        // 6. B04 Kullanıcı notları ve yerel fotoğraf ekleri
-        SelectedDeviceAttachments.Clear();
-        foreach (var att in _coordinator.GetAttachmentsForDevice(device.DeviceId))
-        {
-            var hasPhoto = !string.IsNullOrWhiteSpace(att.LocalPhotoFilePath);
-            SelectedDeviceAttachments.Add(new UserAttachmentItemViewModel(
-                att.AttachmentId,
-                att.CreatedAtUtc.ToLocalTime().ToString("HH:mm:ss"),
-                string.IsNullOrWhiteSpace(att.UserNote) ? "(Metin notu yok)" : att.UserNote!,
-                hasPhoto ? $"Yerel Fotoğraf: {att.LocalPhotoFilePath}" : string.Empty,
-                hasPhoto,
-                att.ExcludeFromSharedReport
-                    ? "Kişisel, rapora girmez"
-                    : "Raporda görünür"));
-        }
-
-        // 7. B02 Kaydedilen PDF Raporları listesi
+        // 6. B02 Kaydedilen PDF Raporları listesi
         SelectedDeviceReports.Clear();
         foreach (var rpt in _coordinator.GetReportsForDevice(device.DeviceId))
         {

@@ -50,7 +50,7 @@ Wi-Fi sayfasındaki **Test et**, bağlı olunan ağı 1 veya 5 dakika izler: sin
 - Gerçek WMI/CIM + Win32 donanım envanteri, ortak sol menü/kart koleksiyonu, EDID tabanlı çoklu monitör kimliği, belirsiz eşleşmede kullanıcı onayı ve seçilen monitörde tam ekran 5 renk kontrolü (`E1`).
 
 ### Faz B — Kalıcı Parça Raporu, Grafikler ve Gerekçeli Puanlama (`B01`–`B05`)
-- Son geçerli sonuç ile daha yeni kesintileri ayrı gösteren geçmiş, `LiveCharts2` grafiği (atlanan adımlar `null` tutulur, sıfıra çevrilmez), paylaşım dışı tutulan kişisel fotoğraf ekleri, gerekçeli donanım puanı/kapsamı ve `QuestPDF` çevrim dışı PDF parça raporu.
+- Son geçerli sonuç ile daha yeni kesintileri ayrı gösteren geçmiş, `LiveCharts2` grafiği (atlanan adımlar `null` tutulur, sıfıra çevrilmez), gerekçeli donanım puanı/kapsamı ve `QuestPDF` çevrim dışı PDF parça raporu.
 
 ### Faz C — Satıcı Yanında 3-5 Dakikalık Hızlı Ekspertiz (`C01`–`C08`)
 - Tek sayaç altında 10 kısa kontrol (`A1`, `D1`, `B1`, `İ1`, `R1`, `G1`, `E1`, `K1`, `K3`, `M1`), tehlike beyanında testi engelleme, metin saklamayan klavye haritası, **7 dakikada bitmemiş oturum için otomatik kısmi rapor**, tamamlanan testleri koruyarak devam etme ve sonuç panosu. Raporun metni panoda okunur, aynı içerik seçilen yere PDF olarak kaydedilir.
@@ -71,7 +71,7 @@ Soldaki **Sonuçlar** düğmesiyle açılır. "Ne yapılmalı?" baloncuğunda ve
 - **E01 İlişkiler Zaman Çizgisi:** İşlemci, grafik, soğutma, disk ve güç bulgularını ortak zaman çizgisinde birleştirir; kesinleşmeyen nedenleri `[Olası Neden]` olarak işaretler ve **aynı ısıl kısıtlama (throttling) olayını puanlamada iki kez düşmez**.
 - **E02 12 Gruplu Puan ve Kapsam:** Plandaki 100 puanlık ağırlık tablosunu (Depolama 16, İşlemci 12, Grafik 12, Bellek 10, Ekran 12, Soğutma 10, Anakart/Güç 8, Pil 8, Giriş 5, Ses/Kamera 2, Bağlantılar 3, Fiziksel Durum 2) tekil `Domain` kuralıyla hesaplar. Masaüstünde 8 puanlık pil grubunu düşer (`100 -> 92`); aynı türden birden fazla aygıt varsa kontrol ağırlığını aygıtlar arasında eşit böler; ölçüm yoksa puan uydurmaz.
 - **E03 Risk ve Güvenlik Kuralı:** Kritik bulguları en üste taşır, öncelikli 3 işlemi sıralar; güvenlik nedeniyle durdurulan oturumda genel sağlamlık etiketi üretmez ve kritik uyarıyı yüksek bir puanla kapatmaz.
-- **E04 Sürümlü Genel Rapor ve Paylaşım Kopyası:** Aynı rapor sürümünden hem çevrim dışı Genel PDF Raporu hem de seri numaraları, yerel cihaz/kullanıcı adları, özel notlar ve kişisel fotoğrafları ayıklanmış `_PaylasimVerisi.json` dosyası üretir (Ekran == PDF == Veri Dosyası).
+- **E04 Sürümlü Genel Rapor ve Paylaşım Kopyası:** Aynı rapor sürümünden hem çevrim dışı Genel PDF Raporu hem de seri numaraları, yerel cihaz/kullanıcı adları, özel notları ayıklanmış `_PaylasimVerisi.json` dosyası üretir (Ekran == PDF == Veri Dosyası).
 - **E05 Bakım Öncesi ve Sonrası Kıyaslama (yalnızca kodda, ekranı kaldırıldı):** İki kayıtlı oturumu seçerek puan, kapsam, güç/yük koşul değişikliklerini ve parça değişimlerini karşılaştırır; değişmiş parçaya eski oturumun sonucunu taşımaz ve eski belgeyi sabit tutar.
 
 ## Benchmark sonuçlarını okuma

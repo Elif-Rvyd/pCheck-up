@@ -113,7 +113,6 @@ public sealed class InspectionSession
     public List<DiagnosticAttempt> Attempts { get; init; } = new();
 
     // Faz B alanları
-    public List<LocalUserAttachment> UserAttachments { get; init; } = new();
     public List<ComponentReportRecord> ComponentReports { get; init; } = new();
 
     // Faz C hızlı ekspertiz oturum özeti

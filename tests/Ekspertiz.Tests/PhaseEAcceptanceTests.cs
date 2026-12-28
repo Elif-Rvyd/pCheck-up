@@ -105,9 +105,6 @@ public sealed class PhaseEAcceptanceTests
             await coord.StartOrResumeStartupScanAsync(forceNewSession: true);
             var session = coord.CurrentSession!;
 
-            // Özel not ve yerel fotoğraf ekle (paylaşılan JSON ve PDF kopyasından ayıklanmalı!)
-            await coord.AddUserNoteOrPhotoAsync("DEV-CPU", "OZEL_KISISEL_NOT_GIZLI", @"C:\Gizli\ev_fotom.jpg", excludeFromSharedReport: true);
-
             // Hem S2 (Soğutma: 5 ağırlık) hem İ2 (İşlemci: 6 ağırlık) aynı anda ısıl kısıtlama uyarısı (Warning) aldı!
             // Eğer iki kez düşülseydi: Kazanılan = 2.5 + 3.0 = 5.5 / 11 (%50 = 50 puan) olurdu.
             // Mükerrer düşüm engellendiği için: S2 yarıya düşer (2.5/5), İ2 tam kalır (6/6) => Kazanılan = 8.5 / 11 = 77/100 puan!
@@ -156,8 +153,6 @@ public sealed class PhaseEAcceptanceTests
 
             var sharedJsonRaw = await File.ReadAllTextAsync(published.ExportedRedactedDataJsonPath!);
             Assert.DoesNotContain("SN-SECRET-DISK-777", sharedJsonRaw);
-            Assert.DoesNotContain("OZEL_KISISEL_NOT_GIZLI", sharedJsonRaw);
-            Assert.DoesNotContain("ev_fotom.jpg", sharedJsonRaw);
 
             using var doc = JsonDocument.Parse(sharedJsonRaw);
             var jsonScore = doc.RootElement.GetProperty("generalReports")[0].GetProperty("overallScoreOutOf100").GetInt32();

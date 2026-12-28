@@ -10,7 +10,7 @@ namespace Ekspertiz.Domain.Rules;
 public static class SessionComparisonAndRedactionRule
 {
     /// <summary>
-    /// E04: Seri numarası, bilgisayar/kullanıcı/ağ adı, özel not ve kişisel fotoğraf eklerini
+    /// E04: Seri numarası, bilgisayar/kullanıcı/ağ adı, özel notları
     /// paylaşılan JSON kopyasından tamamen temizler; ancak aynı sürümün puanını ve teknik bulgularını %100 korur!
     /// </summary>
     public static InspectionSession CreateRedactedShareableCopy(InspectionSession source, OverallGeneralReportRecord targetReportVersion)
@@ -122,21 +122,6 @@ public static class SessionComparisonAndRedactionRule
             }
             cleanAtt.TimeSeriesSamples.AddRange(att.TimeSeriesSamples);
             copy.Attempts.Add(cleanAtt);
-        }
-
-        // Yalnızca paylaşıma açık (ExcludeFromSharedReport == false) ve fotoğraf içermeyen notları koru
-        foreach (var note in source.UserAttachments.Where(n => !n.ExcludeFromSharedReport && string.IsNullOrWhiteSpace(n.LocalPhotoFilePath)))
-        {
-            copy.UserAttachments.Add(new LocalUserAttachment
-            {
-                AttachmentId = note.AttachmentId,
-                DeviceId = note.DeviceId,
-                AttemptId = note.AttemptId,
-                CreatedAtUtc = note.CreatedAtUtc,
-                UserNote = note.UserNote,
-                LocalPhotoFilePath = null,
-                ExcludeFromSharedReport = false
-            });
         }
 
         // İlgili Genel Rapor sürümünü paylaşım kopyasına sabitle (Ekran == PDF == Veri Dosyası!)

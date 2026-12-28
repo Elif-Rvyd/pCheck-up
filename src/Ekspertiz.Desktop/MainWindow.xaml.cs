@@ -11,7 +11,6 @@ using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Windows.Graphics;
-using Windows.Storage.Pickers;
 
 namespace Ekspertiz.Desktop;
 
@@ -65,7 +64,6 @@ public sealed partial class MainWindow : Window
         };
         ViewModel.LaunchDisplayColorTestRequested = LaunchDisplayColorTestWindowAsync;
         ViewModel.IdentifyMonitorBannerRequested = ShowIdentifyMonitorBannerAsync;
-        ViewModel.PickLocalPhotoFileRequested = PickLocalPhotoFileAsync;
         PaintMenu();
         AppWindow.Closing += OnClosing;
         Closed += (_, _) => { if (_pages.Count > 0) ClosePage(_pages[0]); };
@@ -577,27 +575,6 @@ public sealed partial class MainWindow : Window
         var bannerWin = new MonitorIdentifyWindow(displayDevice);
         bannerWin.Activate();
         return Task.CompletedTask;
-    }
-
-    private async Task<string?> PickLocalPhotoFileAsync()
-    {
-        try
-        {
-            var picker = new FileOpenPicker();
-            var hwnd = WinRT.Interop.WindowNative.GetWindowHandle(this);
-            WinRT.Interop.InitializeWithWindow.Initialize(picker, hwnd);
-
-            picker.FileTypeFilter.Add(".jpg");
-            picker.FileTypeFilter.Add(".jpeg");
-            picker.FileTypeFilter.Add(".png");
-
-            var file = await picker.PickSingleFileAsync();
-            return file?.Path;
-        }
-        catch
-        {
-            return null;
-        }
     }
 
     /// <summary>Kartlar pencerenin genişliğini boşluk kalmadan paylaşır.</summary>
