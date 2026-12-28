@@ -1,7 +1,7 @@
 <Project>
   <PropertyGroup>
     <!-- Her yayında artırılır; program bu sayıya bakarak yeni sürüm olduğunu anlar. -->
-    <Version>1.1.0</Version>
+    <Version>1.1.1</Version>
     <!-- guncelleme.json ve pCheck-up-Kurulum.exe dosyalarının konduğu https klasörü. Boşsa güncelleme kontrolü kapalıdır. -->
     <UpdateUrl>https://github.com/Elif-Rvyd/pCheck-up/releases/latest/download</UpdateUrl>
     <!-- sunucu/worker.js dosyasının Cloudflare adresi (https://….workers.dev). Boşsa sohbet yalnızca hazır cevap verir. -->
